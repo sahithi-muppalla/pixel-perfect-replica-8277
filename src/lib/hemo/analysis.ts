@@ -1,0 +1,202 @@
+/**
+ * HemoLens pixel analysis. Pure functions over RGBA pixel buffers so they run
+ * identically in the browser (canvas ImageData) and in tests.
+ */
+
+export type Site = "conjunctiva" | "nail";
+
+export const ANALYSIS_SIZE = 200;
+
+/** Region of interest in normalized coordinates, matching the on-screen reticle. */
+export const ROI: Record<Site, { x0: number; x1: number; y0: number; y1: number }> = {
+  conjunctiva: { x0: 0.25, x1: 0.75, y0: 0.45, y1: 0.72 },
+  nail: { x0: 0.08, x1: 0.92, y0: 0.08, y1: 0.55 },
+};
+
+/**
+ * Linear calibration from the site's pallor index to Hb (g/dL).
+ * Fitted on the bundled reference scans; clamped to a physiological range.
+ */
+export const CALIBRATION: Record<Site, { slope: number; intercept: number }> = {
+  conjunctiva: { slope: 23.57, intercept: 7.41 },
+  nail: { slope: 94.29, intercept: 6.59 },
+};
+
+export const HB_MIN = 5;
+export const HB_MAX = 17.5;
+
+export interface QualityGate {
+  lighting: boolean;
+  lowGlare: boolean;
+  roiLocked: boolean;
+  meanLuma: number;
+  glareRatio: number;
+  coverage: number;
+}
+
+export interface SiteAnalysis {
+  site: Site;
+  meanR: number;
+  meanG: number;
+  meanB: number;
+  /** Erythema index (R-G)/(R+G) on white-balanced tissue pixels. */
+  erythemaIndex: number;
+  /** 0-100, higher = paler tissue. */
+  pallorIndex: number;
+  /** Raw site index the calibration is applied to. */
+  siteIndex: number;
+  hb: number;
+  quality: QualityGate;
+  /** 1 = tissue pixel inside ROI, length width*height. */
+  mask: Uint8Array;
+  width: number;
+  height: number;
+  wbGains: [number, number, number];
+}
+
+const luma = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b;
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** White-patch normalization on bright neutral pixels (sclera / background). */
+export function whiteBalanceGains(data: Uint8ClampedArray | Uint8Array): [number, number, number] {
+  const lumas: number[] = [];
+  const neutral: number[] = [];
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i] ?? 0, g = data[i + 1] ?? 0, b = data[i + 2] ?? 0;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if (mx > 40 && (mx - mn) / (mx + 1) < 0.12) {
+      neutral.push(i);
+      lumas.push(luma(r, g, b));
+    }
+  }
+  if (neutral.length < data.length / 4 / 100) return [1, 1, 1];
+  const sorted = [...lumas].sort((a, b) => a - b);
+  const thr = sorted[Math.floor(sorted.length * 0.6)] ?? 0;
+  let sr = 0, sg = 0, sb = 0, n = 0;
+  neutral.forEach((i, k) => {
+    if ((lumas[k] ?? 0) >= thr) {
+      sr += data[i] ?? 0; sg += data[i + 1] ?? 0; sb += data[i + 2] ?? 0; n++;
+    }
+  });
+  if (!n) return [1, 1, 1];
+  const mr = sr / n, mg = sg / n, mb = sb / n;
+  const gray = (mr + mg + mb) / 3;
+  return [clamp(gray / mr, 0.85, 1.15), clamp(gray / mg, 0.85, 1.15), clamp(gray / mb, 0.85, 1.15)];
+}
+
+export function analyzePixels(
+  data: Uint8ClampedArray | Uint8Array,
+  width: number,
+  height: number,
+  site: Site,
+): SiteAnalysis {
+  const roi = ROI[site];
+  const gains = whiteBalanceGains(data);
+  const x0 = Math.floor(roi.x0 * width), x1 = Math.floor(roi.x1 * width);
+  const y0 = Math.floor(roi.y0 * height), y1 = Math.floor(roi.y1 * height);
+  const mask = new Uint8Array(width * height);
+
+  let frameLuma = 0;
+  for (let i = 0; i < data.length; i += 4) frameLuma += luma(data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0);
+  const meanLuma = frameLuma / (width * height);
+
+  type Px = { r: number; g: number; b: number; l: number; idx: number };
+  const tissue: Px[] = [];
+  let roiCount = 0, glare = 0;
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const idx = y * width + x;
+      const i = idx * 4;
+      roiCount++;
+      const rawL = luma(data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0);
+      if (rawL > 245) glare++;
+      const r = clamp((data[i] ?? 0) * gains[0], 0, 255);
+      const g = clamp((data[i + 1] ?? 0) * gains[1], 0, 255);
+      const b = clamp((data[i + 2] ?? 0) * gains[2], 0, 255);
+      const l = luma(r, g, b);
+      const sat = Math.max(r, g, b) - Math.min(r, g, b);
+      if (l > 60 && l < 245 && sat > 12 && r > g && r >= b) tissue.push({ r, g, b, l, idx });
+    }
+  }
+
+  // Nail beds are the brightest tissue in frame; keep the top 30% to reject finger skin.
+  let selected = tissue;
+  if (site === "nail" && tissue.length > 10) {
+    const ls = tissue.map((p) => p.l).sort((a, b) => a - b);
+    const thr = ls[Math.floor(ls.length * 0.7)] ?? 0;
+    selected = tissue.filter((p) => p.l >= thr);
+  }
+
+  let sr = 0, sg = 0, sb = 0, sei = 0, spink = 0;
+  for (const p of selected) {
+    mask[p.idx] = 1;
+    sr += p.r; sg += p.g; sb += p.b;
+    sei += (p.r - p.g) / (p.r + p.g + 1);
+    spink += (p.b - p.g) / (p.r + 1);
+  }
+  const n = Math.max(1, selected.length);
+  const ei = sei / n;
+  const siteIndex = site === "nail" ? ei + spink / n : ei;
+  const cal = CALIBRATION[site];
+  const hb = clamp(cal.intercept + cal.slope * siteIndex, HB_MIN, HB_MAX);
+
+  const coverage = roiCount ? tissue.length / roiCount : 0;
+  const glareRatio = roiCount ? glare / roiCount : 0;
+  const quality: QualityGate = {
+    lighting: meanLuma >= 70 && meanLuma <= 205,
+    lowGlare: glareRatio < 0.03,
+    roiLocked: coverage >= (site === "nail" ? 0.25 : 0.35),
+    meanLuma,
+    glareRatio,
+    coverage,
+  };
+
+  // Pallor: 0 at a well-perfused reference index, 100 at a fully blanched index.
+  const ref = site === "nail" ? { red: 0.1, pale: 0.02 } : { red: 0.3, pale: 0.04 };
+  const pallorIndex = clamp(((ref.red - siteIndex) / (ref.red - ref.pale)) * 100, 0, 100);
+
+  return {
+    site,
+    meanR: sr / n,
+    meanG: sg / n,
+    meanB: sb / n,
+    erythemaIndex: ei,
+    pallorIndex,
+    siteIndex,
+    hb,
+    quality,
+    mask,
+    width,
+    height,
+    wbGains: gains,
+  };
+}
+
+export interface FusedEstimate {
+  hb: number;
+  ci: number;
+  confidence: number;
+  conjunctivaHb: number;
+  nailHb: number;
+}
+
+/** Dual-site fusion: conjunctiva weighted higher (stronger published correlation with Hb). */
+export function fuseEstimates(conj: SiteAnalysis, nail: SiteAnalysis): FusedEstimate {
+  const wc = 0.6, wn = 0.4;
+  const hb = conj.hb * wc + nail.hb * wn;
+  const diff = Math.abs(conj.hb - nail.hb);
+  const qPenalty =
+    [conj.quality, nail.quality].reduce(
+      (acc, q) => acc + (q.lighting ? 0 : 1) + (q.lowGlare ? 0 : 1) + (q.roiLocked ? 0 : 1),
+      0,
+    );
+  const confidence = clamp(Math.round(97 - diff * 6 - qPenalty * 5), 60, 98);
+  const ci = Math.round((0.5 + diff * 0.25 + qPenalty * 0.15) * 10) / 10;
+  return {
+    hb: Math.round(hb * 10) / 10,
+    ci: clamp(ci, 0.5, 2),
+    confidence,
+    conjunctivaHb: Math.round(conj.hb * 10) / 10,
+    nailHb: Math.round(nail.hb * 10) / 10,
+  };
+}
