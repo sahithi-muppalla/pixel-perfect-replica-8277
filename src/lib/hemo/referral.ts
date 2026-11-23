@@ -107,7 +107,7 @@ export async function downloadReferralPdf(r: ReferralInput) {
   doc.setTextColor(100, 116, 139);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(7.5);
-  doc.text(`WHO: normal ≥${t.normal} · mild ${t.mild}–${(t.normal - 0.1).toFixed(1)} · moderate ${t.moderate}–${(t.mild - 0.1).toFixed(1)}`, W - M - 8, y + 26, { align: "right" });
+  doc.text(`WHO: normal >=${t.normal} · mild ${t.mild}–${(t.normal - 0.1).toFixed(1)} · moderate ${t.moderate}–${(t.mild - 0.1).toFixed(1)}`, W - M - 8, y + 26, { align: "right" });
   y += 48;
 
   // Referral action

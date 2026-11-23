@@ -46,13 +46,13 @@ export function Header({
               aria-checked={mode === o.id}
               onClick={() => onModeChange(o.id)}
               className={cn(
-                "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all sm:px-4 sm:text-sm",
+                "flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition-all sm:px-4 sm:text-sm",
                 mode === o.id
                   ? "bg-gradient-primary text-primary-foreground shadow-glow"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <o.icon className="size-4" />
+              <o.icon className="hidden size-4 sm:block" />
               <span className="hidden md:inline">{o.label}</span>
               <span className="md:hidden">{o.short}</span>
             </button>

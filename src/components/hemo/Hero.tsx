@@ -25,7 +25,7 @@ export function Hero({
       <div className="pointer-events-none absolute inset-0 bg-hero" />
       <div className="pointer-events-none absolute inset-0 bg-grid [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
-        <div>
+        <div className="min-w-0">
           <span className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 font-mono text-xs uppercase tracking-widest text-primary-glow">
             <span className="size-1.5 animate-pulse rounded-full bg-primary" />
             WHO-calibrated · Dual-site CV
@@ -44,7 +44,7 @@ export function Hero({
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="glass" size="xl" className="border-primary/50">
+                <Button variant="glass" size="xl" className="h-auto min-h-12 whitespace-normal border-primary/50 py-2.5 text-left">
                   <FlaskConical className="text-primary" />
                   {loadingSample ? "Loading sample scans…" : "Judge Quick-Demo (Load Sample Scans)"}
                   <ChevronDown className="opacity-60" />

@@ -18,7 +18,7 @@ export const ROI: Record<Site, { x0: number; x1: number; y0: number; y1: number 
  * Fitted on the bundled reference scans; clamped to a physiological range.
  */
 export const CALIBRATION: Record<Site, { slope: number; intercept: number }> = {
-  conjunctiva: { slope: 23.57, intercept: 7.41 },
+  conjunctiva: { slope: 14.105, intercept: 8.12 },
   nail: { slope: 94.29, intercept: 6.59 },
 };
 
@@ -52,6 +52,19 @@ export interface SiteAnalysis {
   width: number;
   height: number;
   wbGains: [number, number, number];
+}
+
+/**
+ * Conjunctiva target is a crescent bounded by two quadratic curves (same shape as the reticle).
+ * Control points sit at the horizontal midpoint, so x maps linearly to the curve parameter t.
+ */
+export function inCrescent(nx: number, ny: number): boolean {
+  const r = ROI.conjunctiva;
+  if (nx < r.x0 || nx > r.x1) return false;
+  const t = (nx - r.x0) / (r.x1 - r.x0);
+  const end = r.y0 + 0.02;
+  const q = (ctrl: number) => (1 - t) * (1 - t) * end + 2 * t * (1 - t) * ctrl + t * t * end;
+  return ny >= q(r.y0 + 0.12) && ny <= q(r.y1 + 0.1);
 }
 
 const luma = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b;
@@ -105,6 +118,7 @@ export function analyzePixels(
   let roiCount = 0, glare = 0;
   for (let y = y0; y < y1; y++) {
     for (let x = x0; x < x1; x++) {
+      if (site === "conjunctiva" && !inCrescent((x + 0.5) / width, (y + 0.5) / height)) continue;
       const idx = y * width + x;
       const i = idx * 4;
       roiCount++;
@@ -152,7 +166,7 @@ export function analyzePixels(
   };
 
   // Pallor: 0 at a well-perfused reference index, 100 at a fully blanched index.
-  const ref = site === "nail" ? { red: 0.1, pale: 0.02 } : { red: 0.3, pale: 0.04 };
+  const ref = site === "nail" ? { red: 0.1, pale: 0.02 } : { red: 0.42, pale: 0.06 };
   const pallorIndex = clamp(((ref.red - siteIndex) / (ref.red - ref.pale)) * 100, 0, 100);
 
   return {
