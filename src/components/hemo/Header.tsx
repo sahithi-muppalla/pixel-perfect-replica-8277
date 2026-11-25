@@ -1,14 +1,15 @@
 import { ScanEye, Stethoscope, UserRound } from "lucide-react";
 import type { AppMode } from "@/lib/hemo/types";
 import { cn } from "@/lib/utils";
+import { InstallButton } from "./InstallButton";
 
 export function Logo() {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="relative grid size-9 place-items-center rounded-xl bg-gradient-primary shadow-glow">
+      <span className="relative grid size-8 sm:size-9 place-items-center rounded-xl bg-gradient-primary shadow-glow">
         <ScanEye className="size-5 text-primary-foreground" strokeWidth={2.2} />
       </span>
-      <span className="font-display text-lg font-semibold tracking-tight">
+      <span className="font-display text-base font-semibold sm:text-lg tracking-tight">
         Hemo<span className="text-primary">Lens</span>
       </span>
     </span>
@@ -29,9 +30,9 @@ export function Header({
     { id: "asha", label: "ASHA / Frontline Worker Mode", short: "ASHA Worker", icon: Stethoscope },
   ];
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <button onClick={onHome} aria-label="HemoLens home" className="shrink-0">
+    <header className="no-print sticky top-0 z-40 border-b border-border/70 bg-card/90 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+        <button onClick={onHome} aria-label="HemoLens home" className="mr-auto shrink-0">
           <Logo />
         </button>
         <div
@@ -46,9 +47,9 @@ export function Header({
               aria-checked={mode === o.id}
               onClick={() => onModeChange(o.id)}
               className={cn(
-                "flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition-all sm:px-4 sm:text-sm",
+                "flex items-center gap-1.5 whitespace-nowrap rounded-full min-h-11 px-2.5 py-1.5 text-xs font-medium transition-all sm:px-4 sm:text-sm",
                 mode === o.id
-                  ? "bg-gradient-primary text-primary-foreground shadow-glow"
+                  ? "bg-primary text-primary-foreground shadow-glow"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -58,6 +59,7 @@ export function Header({
             </button>
           ))}
         </div>
+        <InstallButton />
       </div>
     </header>
   );

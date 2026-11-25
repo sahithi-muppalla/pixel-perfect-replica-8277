@@ -70,7 +70,7 @@ export function StepTriage({
 
       {mode === "asha" && (
         <div className="panel mt-8 border-primary/40 p-5">
-          <div className="mb-4 flex items-center gap-2 text-sm font-medium text-primary-glow">
+          <div className="mb-4 flex items-center gap-2 text-sm font-medium text-primary">
             <ClipboardList className="size-4" /> Patient Registration · ASHA Mode
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -183,7 +183,7 @@ export function StepTriage({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-dashed border-border bg-background/40 px-4 py-3 font-mono text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-dashed border-border bg-muted/60 px-4 py-3 font-mono text-xs text-muted-foreground">
           <span className="text-primary">WHO group:</span> {t.group}
           <span>Normal ≥ {t.normal} g/dL</span>
           <span>Severe &lt; {t.moderate} g/dL</span>

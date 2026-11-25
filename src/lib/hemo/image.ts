@@ -58,7 +58,7 @@ export function readFileAsDataUrl(file: File): Promise<string> {
 }
 
 /** Paints the tissue segmentation mask onto a canvas sized to the preview. */
-export function drawMask(canvas: HTMLCanvasElement, a: SiteAnalysis, rgb = [20, 184, 166]) {
+export function drawMask(canvas: HTMLCanvasElement, a: SiteAnalysis, rgb = [37, 99, 235]) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const off = document.createElement("canvas");

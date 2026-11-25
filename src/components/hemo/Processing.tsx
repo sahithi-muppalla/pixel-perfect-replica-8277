@@ -84,7 +84,7 @@ export function Processing({
           <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted">
             <div className="h-full bg-gradient-primary transition-[width] duration-100" style={{ width: `${pct}%` }} />
           </div>
-          <pre className="mt-4 h-44 overflow-hidden rounded-lg bg-background/70 p-3 font-mono text-[11px] leading-relaxed text-primary-glow">
+          <pre className="mt-4 h-44 overflow-hidden rounded-lg bg-log p-3 font-mono text-[11px] leading-relaxed text-primary">
             {visibleLogs.map((l) => `› ${l}`).join("\n")}
             <span className="animate-pulse">▌</span>
           </pre>
@@ -106,7 +106,7 @@ export function Processing({
                 <span
                   className={cn(
                     "grid size-12 shrink-0 place-items-center rounded-xl border",
-                    done ? "border-risk-normal/50 bg-risk-normal/15 text-risk-normal" : "border-primary/40 bg-primary/10 text-primary",
+                    done ? "border-primary bg-primary text-primary-foreground" : "border-primary/30 bg-pill text-primary",
                   )}
                 >
                   {done ? <Check className="size-5" strokeWidth={3} /> : <s.icon className={cn("size-5", active && "animate-pulse")} />}

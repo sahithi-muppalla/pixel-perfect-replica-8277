@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Camera, FlaskConical, ImageUp, Loader2, RotateCcw, Video } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, FlaskConical, ImageUp, Loader2, RotateCcw, SwitchCamera, Video } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { QualityGate as Q, Site } from "@/lib/hemo/analysis";
@@ -45,6 +45,7 @@ export function CaptureStep({
   const [camStarting, setCamStarting] = useState(false);
   const [live, setLive] = useState<Q | null>(null);
   const [busy, setBusy] = useState(false);
+  const [facing, setFacing] = useState<"environment" | "user">("environment");
 
   const stopCamera = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -66,7 +67,7 @@ export function CaptureStep({
     return () => window.clearInterval(id);
   }, [camOn, site]);
 
-  const startCamera = async () => {
+  const startCamera = async (mode: "environment" | "user" = facing) => {
     if (!navigator.mediaDevices?.getUserMedia) {
       toast.error("Camera not available in this browser — upload a photo instead.");
       return;
@@ -74,8 +75,10 @@ export function CaptureStep({
     setCamStarting(true);
     try {
       onCapture(undefined);
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      setFacing(mode);
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 1280 } },
+        video: { facingMode: { ideal: mode }, width: { ideal: 1280 }, height: { ideal: 1280 } },
         audio: false,
       });
       streamRef.current = stream;
@@ -166,11 +169,14 @@ export function CaptureStep({
                 <Button variant="hero" size="lg" onClick={snap}>
                   <Camera /> Capture frame
                 </Button>
-                <Button variant="ghost" onClick={stopCamera}>Cancel</Button>
+                <Button variant="glass" size="lg" onClick={() => void startCamera(facing === "environment" ? "user" : "environment")} disabled={camStarting}>
+                  <SwitchCamera /> Flip Camera
+                </Button>
+                <Button variant="ghost" size="lg" onClick={stopCamera}>Cancel</Button>
               </>
             ) : (
               <>
-                <Button variant={capture ? "glass" : "hero"} size="lg" onClick={startCamera} disabled={camStarting}>
+                <Button variant={capture ? "glass" : "hero"} size="lg" onClick={() => void startCamera()} disabled={camStarting}>
                   {camStarting ? <Loader2 className="animate-spin" /> : capture ? <RotateCcw /> : <Video />}
                   {capture ? "Retake with camera" : "Use camera"}
                 </Button>
@@ -214,17 +220,17 @@ export function CaptureStep({
                     ["G", a.meanG],
                     ["B", a.meanB],
                   ].map(([k, v]) => (
-                    <div key={k as string} className="rounded-md bg-background/60 px-2 py-1.5">
+                    <div key={k as string} className="rounded-md bg-muted px-2 py-1.5">
                       <span className="text-muted-foreground">{k}</span> {(v as number).toFixed(0)}
                     </div>
                   ))}
                 </div>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-xs">
-                <div className="rounded-md bg-background/60 px-2 py-1.5">
+                <div className="rounded-md bg-muted px-2 py-1.5">
                   <span className="text-muted-foreground">Erythema</span> {a.erythemaIndex.toFixed(3)}
                 </div>
-                <div className="rounded-md bg-background/60 px-2 py-1.5">
+                <div className="rounded-md bg-muted px-2 py-1.5">
                   <span className="text-muted-foreground">Pallor</span> {a.pallorIndex.toFixed(0)}/100
                 </div>
               </div>

@@ -16,7 +16,7 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        hero: "bg-gradient-primary text-primary-foreground font-semibold shadow-glow hover:brightness-110 active:brightness-95",
+        hero: "bg-primary text-primary-foreground font-semibold shadow-glow hover:bg-primary-hover",
         glass:
           "border border-border bg-surface-2/70 text-foreground backdrop-blur hover:border-primary/60 hover:bg-surface-2",
         chip: "border border-border bg-surface text-muted-foreground hover:border-primary/50 hover:text-foreground data-[active=true]:border-primary data-[active=true]:bg-primary/15 data-[active=true]:text-foreground",

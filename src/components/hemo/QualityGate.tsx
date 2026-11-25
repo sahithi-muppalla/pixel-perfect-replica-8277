@@ -19,7 +19,7 @@ export function QualityGate({ quality, live = false }: { quality: Q | null; live
           className={cn(
             "rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest",
             !quality && "bg-muted text-muted-foreground",
-            quality && allOk && "bg-risk-normal/15 text-risk-normal",
+            quality && allOk && "bg-pill text-pill-foreground",
             quality && !allOk && "bg-risk-mild/15 text-risk-mild",
           )}
         >
@@ -33,7 +33,7 @@ export function QualityGate({ quality, live = false }: { quality: Q | null; live
               className={cn(
                 "grid size-6 place-items-center rounded-full",
                 i.ok === undefined && "bg-muted text-muted-foreground",
-                i.ok === true && "bg-risk-normal/20 text-risk-normal",
+                i.ok === true && "bg-primary text-primary-foreground",
                 i.ok === false && "bg-risk-mild/20 text-risk-mild",
               )}
             >

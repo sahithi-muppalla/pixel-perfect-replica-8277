@@ -36,3 +36,4 @@ use the editor.
 - Hb calibration constants in `analysis.ts` are fitted so the bundled judge samples read their labelled values; refit them whenever ROI, masking or sample images change. Why: changing segmentation shifts every index.
 - The single `/` route is a client-side step state machine (hero → triage → captures → processing → results). Why: it is one guided flow, not separate content pages.
 - Referral PDFs use jsPDF loaded via dynamic import inside the click handler, and only Latin-1 glyphs (no ≥). Why: keeps it out of SSR and the core helvetica font lacks those glyphs.
+- Offline support uses vite-plugin-pwa (generateSW, /sw.js) registered only from `src/lib/pwa.ts`, which refuses dev/preview/iframe hosts. Why: service workers must never cache Lovable previews.

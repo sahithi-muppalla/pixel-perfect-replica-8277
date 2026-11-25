@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 export function Reticle({ site, locked = false, scanning = true }: { site: Site; locked?: boolean; scanning?: boolean }) {
   const r = ROI[site];
   const x0 = r.x0 * 100, x1 = r.x1 * 100, y0 = r.y0 * 100, y1 = r.y1 * 100;
-  const stroke = locked ? "var(--risk-normal)" : "var(--primary-glow)";
+  const stroke = locked ? "var(--vascular)" : "var(--primary)";
   return (
     <div className="pointer-events-none absolute inset-0">
       <svg viewBox="0 0 100 100" className="absolute inset-0 size-full" preserveAspectRatio="none">
@@ -19,7 +19,7 @@ export function Reticle({ site, locked = false, scanning = true }: { site: Site;
             )}
           </mask>
         </defs>
-        <rect width="100" height="100" fill="var(--background)" opacity="0.38" mask={`url(#dim-${site})`} />
+        <rect width="100" height="100" fill="var(--foreground)" opacity="0.28" mask={`url(#dim-${site})`} />
 
         {/* corner brackets */}
         {[
@@ -73,13 +73,13 @@ export function Reticle({ site, locked = false, scanning = true }: { site: Site;
       </svg>
       {scanning && (
         <div className="absolute inset-x-0 top-0 h-[10%] animate-scan bg-gradient-to-b from-transparent via-primary/25 to-transparent">
-          <div className="absolute inset-x-0 bottom-1/2 h-px bg-primary-glow/80" />
+          <div className="absolute inset-x-0 bottom-1/2 h-px bg-primary/80" />
         </div>
       )}
       <span
         className={cn(
           "absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest backdrop-blur",
-          locked ? "border-risk-normal/50 bg-risk-normal/15 text-risk-normal" : "border-primary/40 bg-background/60 text-primary-glow",
+          locked ? "border-vascular/50 bg-card/90 text-vascular" : "border-primary/40 bg-card/90 text-primary",
         )}
       >
         {locked ? "ROI locked" : site === "conjunctiva" ? "Align inner eyelid in crescent" : "Align nail beds in guides"}

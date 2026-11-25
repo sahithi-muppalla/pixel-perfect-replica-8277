@@ -26,11 +26,11 @@ export function Hero({
       <div className="pointer-events-none absolute inset-0 bg-grid [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
         <div className="min-w-0">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 font-mono text-xs uppercase tracking-widest text-primary-glow">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 px-3 py-1 font-mono text-xs uppercase tracking-widest text-pill-foreground bg-pill">
             <span className="size-1.5 animate-pulse rounded-full bg-primary" />
             WHO-calibrated · Dual-site CV
           </span>
-          <h1 className="mt-6 text-4xl font-semibold leading-[1.05] sm:text-6xl lg:text-7xl">
+          <h1 className="mt-6 text-balance break-words text-[2.5rem] sm:text-6xl lg:text-6xl xl:text-7xl font-semibold leading-[1.05] sm:text-6xl lg:text-7xl">
             Every Smartphone Becomes a <span className="text-gradient-primary">Screening Lab.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted-foreground sm:text-xl">
@@ -42,7 +42,7 @@ export function Hero({
             <Button variant="hero" size="xl" onClick={onStart}>
               <Play className="fill-current" /> Start Live Screening
             </Button>
-            <DropdownMenu>
+            <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <Button variant="glass" size="xl" className="h-auto min-h-12 whitespace-normal border-primary/50 py-2.5 text-left">
                   <FlaskConical className="text-primary" />
@@ -50,7 +50,7 @@ export function Hero({
                   <ChevronDown className="opacity-60" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-[22rem] border-border bg-popover p-1.5">
+              <DropdownMenuContent side="bottom" align="start" sideOffset={8} avoidCollisions={false} className="z-[60] w-[min(22rem,calc(100vw-2rem))] border-border bg-card p-1.5 shadow-card">
                 <DropdownMenuLabel className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
                   Preloaded eyelid + nail scans
                 </DropdownMenuLabel>
@@ -97,10 +97,10 @@ export function Hero({
 function HeroDevice() {
   return (
     <div className="relative mx-auto w-full max-w-sm">
-      <div className="absolute -inset-10 rounded-full bg-primary/20 blur-3xl" />
-      <div className="relative rounded-[2.5rem] border border-border bg-surface p-3 shadow-card">
+      <div className="absolute -inset-10 rounded-full bg-primary/10 blur-3xl" />
+      <div className="relative rounded-[2.5rem] border border-border bg-device p-3 shadow-card ring-1 ring-card">
         <div className="relative aspect-[9/16] overflow-hidden rounded-[2rem] bg-background">
-          <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-5 pt-4 font-mono text-[10px] uppercase tracking-widest text-primary-glow">
+          <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-5 pt-4 font-mono text-[10px] uppercase tracking-widest text-primary">
             <span>● Live · Conjunctiva</span>
             <span>ROI 98%</span>
           </div>
@@ -112,10 +112,10 @@ function HeroDevice() {
             />
             <Reticle site="conjunctiva" locked />
           </div>
-          <div className="absolute inset-x-4 bottom-4 space-y-2 rounded-2xl border border-border bg-background/85 p-3 backdrop-blur">
+          <div className="absolute inset-x-4 bottom-4 space-y-2 rounded-2xl border border-border bg-card/95 p-3 backdrop-blur">
             {["Lighting Balanced", "Low Glare", "Region of Interest Locked"].map((l) => (
               <div key={l} className="flex items-center gap-2 text-xs">
-                <span className="grid size-4 place-items-center rounded-full bg-risk-normal/20 text-[10px] text-risk-normal">✓</span>
+                <span className="grid size-4 place-items-center rounded-full bg-pill text-[10px] text-primary">✓</span>
                 {l}
               </div>
             ))}

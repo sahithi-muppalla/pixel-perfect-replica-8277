@@ -18,10 +18,10 @@ const BAND_TEXT: Record<Band, string> = {
   severe: "text-risk-severe",
 };
 const BAND_BADGE: Record<Band, string> = {
-  normal: "border-risk-normal/50 bg-risk-normal/15 text-risk-normal",
-  mild: "border-risk-mild/50 bg-risk-mild/15 text-risk-mild",
-  moderate: "border-risk-moderate/50 bg-risk-moderate/15 text-risk-moderate",
-  severe: "border-risk-severe/50 bg-risk-severe/15 text-risk-severe",
+  normal: "border-risk-normal-border bg-risk-normal-bg text-risk-normal",
+  mild: "border-risk-mild-border bg-risk-mild-bg text-risk-mild",
+  moderate: "border-risk-moderate-border bg-risk-moderate-bg text-risk-moderate",
+  severe: "border-risk-severe-border bg-risk-severe-bg text-risk-severe",
 };
 const LEVEL_BAR: Record<RiskLevel, string> = {
   low: "bg-risk-normal",
@@ -66,7 +66,7 @@ function Gauge({ hb, ci, t }: { hb: number; ci: number; t: Thresholds }) {
       {segs.map(([a, b, c]) => (
         <path key={a} d={arc(a + 0.05, b - 0.05)} stroke={c} strokeWidth="14" fill="none" opacity="0.9" />
       ))}
-      <path d={`M ${lx} ${ly} A ${R + 14} ${R + 14} 0 0 1 ${hx} ${hy}`} stroke="var(--foreground)" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.8" />
+      <path d={`M ${lx} ${ly} A ${R + 14} ${R + 14} 0 0 1 ${hx} ${hy}`} stroke="var(--vascular)" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.9" />
       {[G_MIN, t.moderate, t.mild, t.normal, G_MAX].map((v) => {
         const [x, y] = pt(v, R - 22);
         return (
@@ -75,8 +75,8 @@ function Gauge({ hb, ci, t }: { hb: number; ci: number; t: Thresholds }) {
           </text>
         );
       })}
-      <line x1={nx0} y1={ny0} x2={nx} y2={ny} stroke="var(--foreground)" strokeWidth="3.5" strokeLinecap="round" />
-      <circle cx={dx} cy={dy} r="9" fill="var(--background)" stroke="var(--foreground)" strokeWidth="3" />
+      <line x1={nx0} y1={ny0} x2={nx} y2={ny} stroke="var(--primary)" strokeWidth="3.5" strokeLinecap="round" />
+      <circle cx={dx} cy={dy} r="9" fill="var(--card)" stroke="var(--primary)" strokeWidth="3" />
     </svg>
   );
 }
@@ -88,11 +88,11 @@ function SiteCard({ capture, title, icon: Icon, hb, showMask }: { capture: Captu
   }, [capture]);
   const a = capture.analysis;
   return (
-    <div className="rounded-xl border border-border bg-background/40 p-3">
+    <div className="rounded-xl border border-border bg-muted/60 p-3">
       <div className="relative aspect-square overflow-hidden rounded-lg">
         <img src={capture.dataUrl} alt={`${title} scan`} className="absolute inset-0 size-full object-cover" />
         <canvas ref={ref} width={400} height={400} className={cn("absolute inset-0 size-full transition-opacity duration-500", showMask ? "opacity-100" : "opacity-0")} />
-        <span className="absolute left-2 top-2 rounded-md bg-background/80 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest backdrop-blur">
+        <span className="absolute left-2 top-2 rounded-md bg-card/90 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest backdrop-blur">
           {capture.source}
         </span>
       </div>
@@ -208,7 +208,7 @@ export function Results(p: ResultsProps) {
             <span className="flex items-center gap-2 text-sm">
               <Sparkles className="size-4 text-primary" /> Fused Confidence
             </span>
-            <span className="font-display text-2xl font-semibold text-primary-glow">{p.fused.confidence}%</span>
+            <span className="font-display text-2xl font-semibold text-primary">{p.fused.confidence}%</span>
           </div>
         </div>
       </div>
@@ -292,7 +292,7 @@ function ReferralSlip(p: ResultsProps) {
             <p className="font-display text-lg font-semibold">
               Hemo<span className="text-primary">Lens</span>
             </p>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-primary-glow">Clinical Referral Slip</p>
+            <p className="font-mono text-[10px] uppercase tracking-widest text-primary">Clinical Referral Slip</p>
           </div>
           <p className="text-right font-mono text-[11px] text-muted-foreground">
             {p.screenedAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
