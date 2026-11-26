@@ -85,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "HemoLens — Needle-free Anemia Screening" },
       { name: "description", content: "Smartphone computer-vision screening for hemoglobin and micronutrient risk." },
-      { name: "theme-color", content: "#2563EB" },
+      { name: "theme-color", content: "#0D9488" },
       { property: "og:title", content: "HemoLens — Needle-free Anemia Screening" },
       { property: "og:description", content: "Smartphone computer-vision screening for hemoglobin and micronutrient risk." },
       { property: "og:type", content: "website" },
@@ -103,7 +103,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
       },
     ],
   }),

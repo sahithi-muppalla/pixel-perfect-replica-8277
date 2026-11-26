@@ -32,6 +32,8 @@ export interface QualityGate {
   meanLuma: number;
   glareRatio: number;
   coverage: number;
+  /** Mean absolute luma gradient inside the ROI; low = motion blur / defocus. */
+  sharpness: number;
 }
 
 export interface SiteAnalysis {
@@ -115,7 +117,7 @@ export function analyzePixels(
 
   type Px = { r: number; g: number; b: number; l: number; idx: number };
   const tissue: Px[] = [];
-  let roiCount = 0, glare = 0;
+  let roiCount = 0, glare = 0, grad = 0, gradN = 0;
   for (let y = y0; y < y1; y++) {
     for (let x = x0; x < x1; x++) {
       if (site === "conjunctiva" && !inCrescent((x + 0.5) / width, (y + 0.5) / height)) continue;
@@ -124,6 +126,11 @@ export function analyzePixels(
       roiCount++;
       const rawL = luma(data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0);
       if (rawL > 245) glare++;
+      if (x + 1 < x1) {
+        const j = i + 4;
+        grad += Math.abs(rawL - luma(data[j] ?? 0, data[j + 1] ?? 0, data[j + 2] ?? 0));
+        gradN++;
+      }
       const r = clamp((data[i] ?? 0) * gains[0], 0, 255);
       const g = clamp((data[i + 1] ?? 0) * gains[1], 0, 255);
       const b = clamp((data[i + 2] ?? 0) * gains[2], 0, 255);
@@ -163,6 +170,7 @@ export function analyzePixels(
     meanLuma,
     glareRatio,
     coverage,
+    sharpness: gradN ? grad / gradN : 0,
   };
 
   // Pallor: 0 at a well-perfused reference index, 100 at a fully blanched index.
@@ -196,8 +204,7 @@ export interface FusedEstimate {
 
 /** Dual-site fusion: conjunctiva weighted higher (stronger published correlation with Hb). */
 export function fuseEstimates(conj: SiteAnalysis, nail: SiteAnalysis): FusedEstimate {
-  const wc = 0.6, wn = 0.4;
-  const hb = conj.hb * wc + nail.hb * wn;
+  const hb = fuseSiteHb(conj.hb, nail.hb);
   const diff = Math.abs(conj.hb - nail.hb);
   const qPenalty =
     [conj.quality, nail.quality].reduce(
@@ -213,4 +220,23 @@ export function fuseEstimates(conj: SiteAnalysis, nail: SiteAnalysis): FusedEsti
     conjunctivaHb: Math.round(conj.hb * 10) / 10,
     nailHb: Math.round(nail.hb * 10) / 10,
   };
+}
+
+/** Conjunctiva 60 % / nail bed 40 %. */
+export function fuseSiteHb(conjHb: number, nailHb: number): number {
+  return Math.round((conjHb * 0.6 + nailHb * 0.4) * 10) / 10;
+}
+
+/** sRGB (0-255) to CIE L*a*b* (D65). a* is the red-green axis used as a redness index. */
+export function rgbToLab(r: number, g: number, b: number): { L: number; a: number; b: number } {
+  const lin = (c: number) => {
+    const v = c / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const R = lin(r), G = lin(g), B = lin(b);
+  const X = (R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047;
+  const Y = R * 0.2126 + G * 0.7152 + B * 0.0722;
+  const Z = (R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883;
+  const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  return { L: 116 * f(Y) - 16, a: 500 * (f(X) - f(Y)), b: 200 * (f(Y) - f(Z)) };
 }

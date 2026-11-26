@@ -119,3 +119,25 @@ export function dietaryGuidance(profile: Profile, symptoms: SymptomKey[], band: 
   tips.push("Folate: sprouts, peanuts, beetroot and dark leafy greens; avoid over-boiling vegetables.");
   return tips;
 }
+
+/** 3-question symptom / diet / nail check. "none" is the default routine-wellness answer. */
+export interface TriageAnswers {
+  feeling: "none" | "fatigue" | "dizziness";
+  diet: "mixed" | "veg";
+  nails: "normal" | "spoon";
+}
+
+export const DEFAULT_ANSWERS: TriageAnswers = { feeling: "none", diet: "mixed", nails: "normal" };
+
+export function answersToSymptoms(a: TriageAnswers): SymptomKey[] {
+  const s: SymptomKey[] = [];
+  if (a.feeling !== "none") s.push(a.feeling);
+  if (a.diet === "veg") s.push("lowIronDiet");
+  if (a.nails === "spoon") s.push("koilonychia");
+  return s;
+}
+
+/** Anaemia is often silent: a flagged scan with no reported symptoms still warrants a routine CBC. */
+export function isSilentAnemia(band: Band, a: TriageAnswers): boolean {
+  return band !== "normal" && a.feeling === "none";
+}

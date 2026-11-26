@@ -47,3 +47,37 @@ export const BAND_LABEL: Record<Band, string> = {
   moderate: "Moderate Anaemia",
   severe: "Severe Anaemia",
 };
+
+/** Workbench patient cohorts (pills in the control bar). */
+export type Cohort = "general" | "adultFemale" | "pregnant" | "adultMale" | "child";
+
+export const COHORTS: { id: Cohort; label: string; sub: string }[] = [
+  { id: "general", label: "General / Routine Check", sub: "No symptoms required — preventive wellness screening" },
+  { id: "adultFemale", label: "Adult Female", sub: "Non-pregnant, 15+ yrs" },
+  { id: "pregnant", label: "Pregnant Female", sub: "ANC screening" },
+  { id: "adultMale", label: "Adult Male", sub: "15+ yrs" },
+  { id: "child", label: "Child (6–59 mos)", sub: "Paediatric cutoffs" },
+];
+
+export function cohortProfile(c: Cohort): Profile {
+  switch (c) {
+    case "pregnant": return { age: 26, sex: "female", pregnant: true };
+    case "adultMale": return { age: 35, sex: "male", pregnant: false };
+    case "child": return { age: 3, sex: "female", pregnant: false };
+    default: return { age: 30, sex: "female", pregnant: false };
+  }
+}
+
+/** General screening uses the protective 12.0 g/dL adult cutoff so nobody is missed. */
+export function cohortThresholds(c: Cohort): Thresholds {
+  const t = whoThresholds(cohortProfile(c));
+  return c === "general" ? { ...t, group: "General adult (protective WHO 12.0 cutoff)" } : t;
+}
+
+export function classifyCohort(hb: number, c: Cohort): Band {
+  const t = cohortThresholds(c);
+  if (hb >= t.normal) return "normal";
+  if (hb >= t.mild) return "mild";
+  if (hb >= t.moderate) return "moderate";
+  return "severe";
+}

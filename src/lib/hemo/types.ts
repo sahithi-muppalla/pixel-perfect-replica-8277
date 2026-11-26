@@ -1,35 +1,34 @@
-import type { SiteAnalysis, Site } from "./analysis";
-import type { Sex } from "./who";
-import type { SymptomKey } from "./risk";
+import type { SiteAnalysis } from "./analysis";
+import type { ScenarioId } from "./scenarios";
+import type { SiteTelemetry } from "./telemetry";
+import type { Band, Cohort } from "./who";
 
 export type AppMode = "self" | "asha";
-export type CaptureSource = "camera" | "upload" | "sample";
+export type InputSource = "demo" | "live";
 
-export interface Capture {
-  site: Site;
-  dataUrl: string;
-  source: CaptureSource;
-  analysis: SiteAnalysis;
+export interface SiteReading {
+  img: string;
+  hb: number;
+  tele: SiteTelemetry;
+  /** Pixel analysis (segmentation mask); loaded async for demo images. */
+  analysis?: SiteAnalysis;
 }
 
-export interface Intake {
-  age: number;
-  sex: Sex;
-  pregnant: boolean;
-  symptoms: SymptomKey[];
-  patientName: string;
+export interface ScanReading {
+  source: InputSource;
+  scenarioId?: ScenarioId;
+  conjunctiva: SiteReading;
+  nail: SiteReading;
+  ci: number;
+  confidence: number;
+  artefact?: "glare";
+}
+
+export interface LogEntry {
+  id: string;
   patientId: string;
-  village: string;
-  workerName: string;
+  cohort: Cohort;
+  hb: number | null;
+  band: Band | "rejected";
+  at: Date;
 }
-
-export const emptyIntake = (): Intake => ({
-  age: 28,
-  sex: "female",
-  pregnant: false,
-  symptoms: [],
-  patientName: "",
-  patientId: "",
-  village: "",
-  workerName: "",
-});
