@@ -32,3 +32,29 @@ export interface LogEntry {
   band: Band | "rejected";
   at: Date;
 }
+
+// Legacy step-flow types (still used by the current screening flow until the workbench UI lands).
+import type { Site } from "./analysis";
+import type { SymptomKey } from "./risk";
+import type { Sex } from "./who";
+export type CaptureSource = "camera" | "upload" | "sample";
+export interface Capture {
+  site: Site;
+  dataUrl: string;
+  source: CaptureSource;
+  analysis: SiteAnalysis;
+}
+export interface Intake {
+  age: number;
+  sex: Sex;
+  pregnant: boolean;
+  symptoms: SymptomKey[];
+  patientName: string;
+  patientId: string;
+  village: string;
+  workerName: string;
+}
+export const emptyIntake = (): Intake => ({
+  age: 28, sex: "female", pregnant: false, symptoms: [],
+  patientName: "", patientId: "", village: "", workerName: "",
+});
