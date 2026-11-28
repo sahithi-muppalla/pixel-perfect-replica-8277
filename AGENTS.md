@@ -34,6 +34,8 @@ use the editor.
 - All screening logic is pure TypeScript in `src/lib/hemo/` (WHO cutoffs, pixel analysis, risk rules); UI in `src/components/hemo/` only renders it. Why: the same functions run in the browser and in vitest.
 - Image analysis runs client-side on a 200×200 center-cropped canvas; the analysis ROI constants also drive the on-screen reticle. Why: what the user aligns is exactly what gets measured, and no images leave the device.
 - Hb calibration constants in `analysis.ts` are fitted so the bundled judge samples read their labelled values; refit them whenever ROI, masking or sample images change. Why: changing segmentation shifts every index.
-- The single `/` route is a client-side step state machine (hero → triage → captures → processing → results). Why: it is one guided flow, not separate content pages.
+- The single `/` route renders a client-side workbench with cohort, scenario and dual-site live capture state. Why: calibration and triage must stay visible together in one screening workspace.
+- Demo segmentation/IoU, uncertainty and fairness outputs are explicitly illustrative; live segmentation uses the pixel heuristic, not a deployed U-Net. Why: no trained model or clinical validation dataset has been supplied.
+- ASHA tallies remain in session memory and referral PDFs/QR codes are generated locally; lab search opens external Maps only on explicit action. Why: screening media and beneficiary data stay on-device without a backend.
 - Referral PDFs use jsPDF loaded via dynamic import inside the click handler, and only Latin-1 glyphs (no ≥). Why: keeps it out of SSR and the core helvetica font lacks those glyphs.
 - Offline support uses vite-plugin-pwa (generateSW, /sw.js) registered only from `src/lib/pwa.ts`, which refuses dev/preview/iframe hosts. Why: service workers must never cache Lovable previews.

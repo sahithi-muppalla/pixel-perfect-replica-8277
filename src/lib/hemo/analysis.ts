@@ -222,9 +222,22 @@ export function fuseEstimates(conj: SiteAnalysis, nail: SiteAnalysis): FusedEsti
   };
 }
 
-/** Conjunctiva 60 % / nail bed 40 %. */
+/** Independent-site inverse-variance fusion; intervals use the same confidence level. */
+export function fuseInverseVariance(conjHb: number, nailHb: number, conjCi: number, nailCi: number) {
+  if (conjCi <= 0 || nailCi <= 0) return { hb: 0, ci: 0, reduction: 0 };
+  const cWeight = 1 / (conjCi * conjCi);
+  const nWeight = 1 / (nailCi * nailCi);
+  const ci = Math.sqrt(1 / (cWeight + nWeight));
+  return {
+    hb: Math.round(((conjHb * cWeight + nailHb * nWeight) / (cWeight + nWeight)) * 10) / 10,
+    ci,
+    reduction: Math.round((1 - ci / Math.min(conjCi, nailCi)) * 100),
+  };
+}
+
+/** Reference site uncertainty ratio gives conjunctiva 60 % / nail bed 40 %. */
 export function fuseSiteHb(conjHb: number, nailHb: number): number {
-  return Math.round((conjHb * 0.6 + nailHb * 0.4) * 10) / 10;
+  return fuseInverseVariance(conjHb, nailHb, 1 / Math.sqrt(0.6), 1 / Math.sqrt(0.4)).hb;
 }
 
 /** sRGB (0-255) to CIE L*a*b* (D65). a* is the red-green axis used as a redness index. */

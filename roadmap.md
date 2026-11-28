@@ -1,2 +1,5 @@
 # Roadmap
-- [ ] Redesign as Clinical AI Workbench (theme, control bar, 4 scenarios, CV inspector, Tier 2 + silent anemia, referral modal + lab finder, ASHA district summary, science & fairness section)
+- [ ] Clinical workbench controls, four scenarios, dual-site inspector and live camera
+- [ ] Fused estimate, WHO gauge, symptom/diet triage and referral actions
+- [ ] ASHA session tally, referral PDF/QR and lab finder
+- [ ] Research comparison, clearly labelled fairness simulation and responsive verification

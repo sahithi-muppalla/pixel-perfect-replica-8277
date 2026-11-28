@@ -49,6 +49,11 @@
   --color-vascular: var(--vascular);
   --color-log: var(--log);
   --color-device: var(--device);
+  --color-cyan: var(--cyan);
+  --color-tissue: var(--tissue);
+  --color-skin: var(--skin);
+  --color-skin-shadow: var(--skin-shadow);
+  --color-vessel: var(--vessel);
   --color-risk-normal-bg: var(--risk-normal-bg);
   --color-risk-normal-border: var(--risk-normal-border);
   --color-risk-mild-bg: var(--risk-mild-bg);
@@ -109,7 +114,21 @@
 
 /* HemoLens clinical AI workbench — obsidian telemetry + white clinical cards, teal / amber / crimson. */
 :root {
-  --radius: 0.75rem;
+  --radius: 0.5rem;
+  --cyan: oklch(0.753 0.139 232.66);
+  --skin: oklch(0.81 0.068 48);
+  --skin-shadow: oklch(0.59 0.074 37);
+  --tissue: oklch(0.69 0.145 20);
+  --vessel: oklch(0.47 0.17 17);
+  --iris: oklch(0.48 0.06 210);
+  --eye-white: oklch(0.96 0.014 36);
+  --pupil: oklch(0.15 0.013 250);
+  --skin-1: oklch(0.92 0.04 61);
+  --skin-2: oklch(0.84 0.06 57);
+  --skin-3: oklch(0.74 0.075 53);
+  --skin-4: oklch(0.62 0.078 48);
+  --skin-5: oklch(0.48 0.07 42);
+  --skin-6: oklch(0.34 0.055 38);
   --background: oklch(0.968 0.007 247.896);
   --foreground: oklch(0.208 0.042 265.755);
   --surface: oklch(1 0 0);
@@ -141,8 +160,8 @@
   --input: oklch(0.929 0.013 255.508);
   --ring: oklch(0.6 0.104 184.704);
 
-  --obsidian: oklch(0.19 0.022 262);
-  --obsidian-2: oklch(0.245 0.028 262);
+  --obsidian: oklch(0.166 0.027 267);
+  --obsidian-2: oklch(0.208 0.042 265.755);
   --obsidian-foreground: oklch(0.95 0.008 250);
   --obsidian-muted: oklch(0.7 0.025 255);
   --obsidian-border: oklch(0.33 0.03 262);
@@ -153,9 +172,9 @@
   --risk-mild: oklch(0.555 0.163 48.998);
   --risk-mild-bg: oklch(0.987 0.022 95.277);
   --risk-mild-border: oklch(0.924 0.12 95.746);
-  --risk-moderate: oklch(0.553 0.195 38.402);
-  --risk-moderate-bg: oklch(0.98 0.016 73.684);
-  --risk-moderate-border: oklch(0.901 0.076 70.697);
+  --risk-moderate: oklch(0.514 0.222 16.935);
+  --risk-moderate-bg: oklch(0.969 0.015 12.422);
+  --risk-moderate-border: oklch(0.892 0.058 10.001);
   --risk-severe: oklch(0.514 0.222 16.935);
   --risk-severe-bg: oklch(0.969 0.015 12.422);
   --risk-severe-border: oklch(0.892 0.058 10.001);
@@ -204,10 +223,36 @@
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
     color: var(--color-foreground);
   }
 }
+
+.workbench { max-width: 1440px; margin-inline: auto; }
+.clinical-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; }
+.anatomy { --tissue: oklch(0.69 0.145 20); --vessel: oklch(0.47 0.17 17); }
+.anatomy[data-scenario="B"] { --tissue: oklch(0.81 0.08 19); --vessel: oklch(0.64 0.10 17); }
+.anatomy[data-scenario="C"] { --tissue: oklch(0.87 0.055 20); --vessel: oklch(0.72 0.075 17); }
+.anatomy[data-scenario="D"] { --tissue: oklch(0.92 0.025 20); }
+.tissue-swatch { background: var(--tissue); }
+.skin-swatch[data-tone="1"] { background: var(--skin-1); }
+.skin-swatch[data-tone="2"] { background: var(--skin-2); }
+.skin-swatch[data-tone="3"] { background: var(--skin-3); }
+.skin-swatch[data-tone="4"] { background: var(--skin-4); }
+.skin-swatch[data-tone="5"] { background: var(--skin-5); }
+.skin-swatch[data-tone="6"] { background: var(--skin-6); }
+.spectrum { display: grid; height: 9px; grid-template-columns: var(--severe-width) var(--moderate-width) var(--mild-width) 1fr; }
+.spectrum-marker { left: var(--marker); }
+.uncertainty-range { left: var(--lower); width: var(--interval); }
+.metric-bar { width: var(--value); }
+.tissue-figure { height: 212px; }
+.wb-main { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; }
+.site-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.workbench button { letter-spacing: 0; }
+@media (min-width: 1280px) { .wb-main { gap: 24px; } }
+@media (max-width: 1023px) { .wb-main { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .site-grid { grid-template-columns: 1fr; } .tissue-figure { height: 225px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 
 @utility bg-hero {
   background-image: var(--gradient-hero);
