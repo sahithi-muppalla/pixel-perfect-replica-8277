@@ -252,8 +252,8 @@
 @media (min-width: 1280px) { .wb-main { gap: 24px; } }
 @media (min-width: 1280px) {
   header > .workbench { min-height: 56px; padding-block: 8px; }
-  main.workbench { padding-top: 14px; padding-bottom: 16px; }
-  main.workbench > div:first-child { margin-bottom: 10px; }
+  main.workbench { padding-top: 10px; padding-bottom: 10px; }
+  main.workbench > div:first-child { margin-bottom: 8px; }
   section[aria-label="Screening controls"] { padding-block: 9px; margin-bottom: 12px; }
   section[aria-label="Screening controls"] > div:first-child { flex-wrap: nowrap; gap: 8px; }
   section[aria-label="Screening controls"] > div:first-child > div:first-child { flex-wrap: nowrap; gap: 8px; }
@@ -265,13 +265,13 @@
   section[aria-label="Screening controls"] > div.mt-3 button { height: 24px; }
   section[aria-label="Screening controls"] > p { margin-top: 4px; }
   main.workbench h1 { font-size: 24px; line-height: 32px; }
-  section[aria-label="Judge demo scenarios"] { margin-bottom: 14px; }
+  section[aria-label="Judge demo scenarios"] { margin-bottom: 10px; }
   section[aria-label="Judge demo scenarios"] > button { min-height: 80px; padding: 10px; }
   section[aria-label="Judge demo scenarios"] > button { min-height: 74px; padding: 8px; }
   .tissue-figure { height: 166px; }
   section[aria-label="Dual-site computer vision inspector"] > div.mt-4 { margin-top: 12px; padding-top: 8px; }
   section[aria-label="Calibrated result and referral"] { padding: 14px; }
-  section[aria-label="Calibrated result and referral"] > div { margin-top: 8px; }
+  section[aria-label="Calibrated result and referral"] > div { margin-top: 6px; }
   section[aria-label="Calibrated result and referral"] > div:first-child { margin-top: 0; }
   section[aria-label="Calibrated result and referral"] output { font-size: 42px; line-height: 1.15; }
   section[aria-label="Calibrated result and referral"] > div:nth-child(2) > div:first-child > div { align-items: center; }
@@ -285,7 +285,7 @@
   section[aria-label="Calibrated result and referral"] > div:nth-child(6) { padding: 8px; }
   section[aria-label="Calibrated result and referral"] > div:nth-child(7) { gap: 6px; }
   section[aria-label="Calibrated result and referral"] > div:nth-child(7) button { height: 28px; }
-  main.workbench > div:last-child { margin-top: 10px; padding-top: 8px; }
+  main.workbench > div:last-child { margin-top: 6px; padding-top: 6px; }
 }
 @media (max-width: 1023px) { .wb-main { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .site-grid { grid-template-columns: 1fr; } .tissue-figure { height: 225px; } }

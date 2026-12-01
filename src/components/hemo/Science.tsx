@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 
 const studies=[
   {name:'Mannino et al.',year:'2018',site:'Fingernail bed',method:'Smartphone colour + metadata',finding:'97% sensitivity; ±2.4 g/dL accuracy (n = 100)',note:'Personalized: ±0.92 g/dL (n = 16)',url:'https://www.nature.com/articles/s41467-018-07262-2'},
-  {name:'Suner et al.',year:'2021',site:'Palpebral conjunctiva',method:'Smartphone image regression',finding:'Clinical feasibility study',note:'Single-site; study-specific threshold and population',url:'https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0253495'},
+  {name:'Suner et al.',year:'2021',site:'Palpebral conjunctiva',method:'Smartphone image regression',finding:'72.8% sensitivity; 72.5% specificity',note:'202 validation patients; study-specific thresholds',url:'https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0253495'},
   {name:'Kato et al.',year:'2024',site:'Palpebral conjunctiva',method:'U-Net + regression / CNN',finding:'CNN sensitivity 20%; specificity 99%',note:'150 images; only 10 patients below 11 g/dL',url:'https://doi.org/10.1111/bjh.19621'},
 ];
 export function Science() {
