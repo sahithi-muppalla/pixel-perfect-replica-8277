@@ -9,6 +9,8 @@ export type InputSource = "demo" | "live";
 export interface SiteReading {
   img: string;
   hb: number;
+  /** Independent site interval half-width at the same illustrative confidence level. */
+  ci?: number;
   tele: SiteTelemetry;
   /** Pixel analysis (segmentation mask); loaded async for demo images. */
   analysis?: SiteAnalysis;

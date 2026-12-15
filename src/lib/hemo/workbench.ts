@@ -1,4 +1,7 @@
-import { fuseSiteHb } from "./analysis";
+import { fuseInverseVariance } from "./analysis";
+import { SCENARIOS } from "./scenarios";
+import { DEFAULT_ANSWERS } from "./risk";
+import { triageIntervalAdjustment } from "./simulation";
 import {
   type MicronutrientRisk,
   type ReferralAdvice,
@@ -26,11 +29,20 @@ export interface Evaluation {
   silent: boolean;
   flagged: boolean;
   tests: string[];
+  siteIntervals: { conjunctiva: number; nail: number };
+  intervalReduction: number;
 }
 
 export function evaluate(r: ScanReading, cohort: Cohort, answers: TriageAnswers): Evaluation {
   const rejection = qualityRejection(r.conjunctiva.tele) ?? qualityRejection(r.nail.tele);
-  const hb = fuseSiteHb(r.conjunctiva.hb, r.nail.hb);
+  const siteIntervals = {
+    conjunctiva: r.conjunctiva.ci ?? r.ci / Math.sqrt(0.6),
+    nail: r.nail.ci ?? r.ci / Math.sqrt(0.4),
+  };
+  const fusion = fuseInverseVariance(r.conjunctiva.hb, r.nail.hb, siteIntervals.conjunctiva, siteIntervals.nail);
+  const hb = fusion.hb;
+  const reference = r.source === 'demo' && r.scenarioId ? SCENARIOS[r.scenarioId].answers : DEFAULT_ANSWERS;
+  const adjustment = triageIntervalAdjustment(answers, reference);
   const profile = cohortProfile(cohort);
   const band = classifyCohort(hb, cohort);
   const symptoms = answersToSymptoms(answers);
@@ -41,7 +53,7 @@ export function evaluate(r: ScanReading, cohort: Cohort, answers: TriageAnswers)
   return {
     rejection,
     hb,
-    ci: r.ci,
+    ci: rejection ? 0 : Math.round(Math.max(0.1, fusion.ci + adjustment) * 10) / 10,
     confidence: r.confidence,
     band,
     thresholds: cohortThresholds(cohort),
@@ -51,5 +63,7 @@ export function evaluate(r: ScanReading, cohort: Cohort, answers: TriageAnswers)
     silent: !rejection && isSilentAnemia(band, answers),
     flagged: !rejection && band !== "normal",
     tests,
+    siteIntervals,
+    intervalReduction: fusion.reduction,
   };
 }

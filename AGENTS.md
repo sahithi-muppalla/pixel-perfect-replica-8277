@@ -39,3 +39,5 @@ use the editor.
 - ASHA tallies remain in session memory and referral PDFs/QR codes are generated locally; lab search opens external Maps only on explicit action. Why: screening media and beneficiary data stay on-device without a backend.
 - Referral PDFs use jsPDF loaded via dynamic import inside the click handler, and only Latin-1 glyphs (no ≥). Why: keeps it out of SSR and the core helvetica font lacks those glyphs.
 - Offline support uses vite-plugin-pwa (generateSW, /sw.js) registered only from `src/lib/pwa.ts`, which refuses dev/preview/iframe hosts. Why: service workers must never cache Lovable previews.
+- Workbench evaluations fuse individual site intervals, with explicitly simulated triage interval adjustments relative to each demo's preset answers; optical Hb never changes with symptoms. Why: demo calibration stays stable while inputs remain interactive without implying clinical validation.
+- Timed capture and fairness reference constants live in pure `simulation.ts`; mock facilities remain local and labelled fictional. Why: demonstrative interactions are testable and cannot be mistaken for measured performance or real location results.

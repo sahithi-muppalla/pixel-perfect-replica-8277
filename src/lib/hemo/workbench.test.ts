@@ -7,7 +7,7 @@ import { fuseInverseVariance } from "./analysis";
 
 const run = (id: keyof typeof SCENARIOS) => {
   const s = SCENARIOS[id];
-  return evaluate({ source: "demo", ...s }, s.cohort, s.answers);
+  return evaluate({ source: "demo", scenarioId: id, ...s }, s.cohort, s.answers);
 };
 
 describe("workbench scenarios", () => {
@@ -48,6 +48,10 @@ describe("workbench scenarios", () => {
 });
 
 describe("cohort cutoffs", () => {
+  it.each([['general', 12], ['adultFemale', 12], ['pregnant', 11], ['adultMale', 13], ['child', 11]] as const)("%s applies normal cutoff %s", (cohort, cutoff) => {
+    expect(classifyCohort(cutoff, cohort)).toBe('normal');
+    expect(classifyCohort(cutoff - 0.1, cohort)).not.toBe('normal');
+  });
   it("pregnant: <11 mild, <10 moderate, <7 severe", () => {
     expect(classifyCohort(10.9, "pregnant")).toBe("mild");
     expect(classifyCohort(9.9, "pregnant")).toBe("moderate");
@@ -56,6 +60,25 @@ describe("cohort cutoffs", () => {
   it("same Hb changes band by cohort", () => {
     expect(classifyCohort(12.5, "adultMale")).toBe("mild");
     expect(classifyCohort(12.5, "adultFemale")).toBe("normal");
+  });
+});
+
+describe('dynamic optical and triage inputs', () => {
+  it('uses individual site variances for Hb and uncertainty', () => {
+    const e = evaluate({ source: 'live', conjunctiva: { ...SCENARIOS.B.conjunctiva, ci: 1 }, nail: { ...SCENARIOS.B.nail, ci: 2 }, ci: 2, confidence: 80 }, 'pregnant', DEFAULT_ANSWERS);
+    expect(e.hb).toBe(10.5);
+    expect(e.ci).toBe(0.9);
+    expect(e.ci).toBeLessThan(e.siteIntervals.conjunctiva);
+    expect(e.ci).toBeLessThan(e.siteIntervals.nail);
+  });
+  it('spoon nails plus vegetarian diet raise iron risk and simulated uncertainty, not Hb', () => {
+    const r = { source: 'demo' as const, scenarioId: 'A' as const, ...SCENARIOS.A };
+    const baseline = evaluate(r, 'general', DEFAULT_ANSWERS);
+    const adjusted = evaluate(r, 'general', { feeling: 'none', diet: 'veg', nails: 'spoon' });
+    expect(adjusted.risks.find(r => r.key === 'iron')?.score).toBe(50);
+    expect(baseline.risks.find(r => r.key === 'iron')?.score).toBe(10);
+    expect(adjusted.ci).toBe(0.8);
+    expect(adjusted.hb).toBe(13.6);
   });
 });
 
