@@ -1,4 +1,6 @@
 # Roadmap
+- [ ] Real ROI CIE Lab extraction, reference normalization and Laplacian quality gate
+- [ ] Per-site photo upload, cropped thumbnails and variance-based live fusion
 - [ ] Dynamic inverse-variance intervals, triage uncertainty and clinical guidance
 - [ ] Five-second live quality check, camera fallback and CV heatmaps
 - [ ] ASHA village / ANC details and timestamped copy / print / PDF summary

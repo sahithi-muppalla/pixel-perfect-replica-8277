@@ -1,9 +1,11 @@
 import { type SiteAnalysis, rgbToLab } from "./analysis";
+import type { CVMetrics } from './cvEngine';
 
 export type Focus = "Sharp" | "Soft" | "Blurred";
 
 /** Per-site optical & chromatic telemetry shown in the CV X-Ray view. */
 export interface SiteTelemetry {
+  optical?: CVMetrics;
   exposure: number; // %
   glare: number; // %
   focus: Focus;
@@ -44,6 +46,7 @@ export function siteTelemetry(a: SiteAnalysis): SiteTelemetry {
 
 /** Quality gate: returns a rejection reason, or null when the scan is safe to report. */
 export function qualityRejection(t: SiteTelemetry): string | null {
+  if (t.optical) return t.optical.rejection;
   if (t.glare >= 3) return "Excessive Glare";
   if (t.focus === "Blurred") return "Motion Blur";
   if (t.exposure < 45) return "Poor Lighting";
@@ -53,6 +56,10 @@ export function qualityRejection(t: SiteTelemetry): string | null {
 
 /** Confidence from glare, focus, exposure, ROI stability and cross-site agreement. */
 export function scanConfidence(c: SiteTelemetry, n: SiteTelemetry, siteDiff: number): number {
+  if(c.optical&&n.optical){
+    const noise=(t:SiteTelemetry)=>t.optical ? t.optical.pixelVariance/100+t.optical.glare/8+40/Math.max(1,t.optical.laplacianVariance) : 0;
+    return Math.round(clamp(98-(noise(c)+noise(n))*8-siteDiff*6,20,98));
+  }
   const pen = (t: SiteTelemetry) =>
     t.glare * 2 + (t.focus === "Sharp" ? 0 : t.focus === "Soft" ? 6 : 20) + Math.max(0, 80 - t.exposure) * 0.3 + Math.max(0, 50 - t.coverage) * 0.2;
   return Math.round(clamp(98 - pen(c) - pen(n) - siteDiff * 6, 20, 98));

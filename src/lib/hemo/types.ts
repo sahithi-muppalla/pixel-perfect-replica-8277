@@ -1,4 +1,5 @@
 import type { SiteAnalysis } from "./analysis";
+import type { CVAnalysis } from './cvEngine';
 import type { ScenarioId } from "./scenarios";
 import type { SiteTelemetry } from "./telemetry";
 import type { Band, Cohort } from "./who";
@@ -11,6 +12,8 @@ export interface SiteReading {
   hb: number;
   /** Independent site interval half-width at the same illustrative confidence level. */
   ci?: number;
+  cv?: CVAnalysis;
+  roiImg?: string;
   tele: SiteTelemetry;
   /** Pixel analysis (segmentation mask); loaded async for demo images. */
   analysis?: SiteAnalysis;
