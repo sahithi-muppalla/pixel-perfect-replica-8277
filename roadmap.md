@@ -1,11 +1,11 @@
 # Roadmap
-- [ ] Real ROI CIE Lab extraction, reference normalization and Laplacian quality gate
-- [ ] Per-site photo upload, cropped thumbnails and variance-based live fusion
-- [ ] Dynamic inverse-variance intervals, triage uncertainty and clinical guidance
-- [ ] Five-second live quality check, camera fallback and CV heatmaps
-- [ ] ASHA village / ANC details and timestamped copy / print / PDF summary
-- [ ] Mock PHC selection, dietary drawer and fairness range
-- [ ] Interaction tests and desktop / mobile verification
+- [x] Real ROI CIE Lab extraction, reference normalization and Laplacian quality gate
+- [x] Per-site photo upload, cropped thumbnails and variance-based live fusion
+- [x] Dynamic inverse-variance intervals, triage uncertainty and clinical guidance
+- [x] Five-second live quality check, camera fallback and CV heatmaps
+- [x] ASHA village / ANC details and timestamped copy / print / PDF summary
+- [x] Mock PHC selection, dietary drawer and fairness range
+- [x] Interaction tests and desktop / mobile verification
 - [x] Clinical workbench controls, four scenarios, dual-site inspector and live camera (synthetic camera verified)
 - [x] Fused estimate, WHO gauge, symptom/diet triage and referral actions
 - [x] ASHA session tally, referral PDF/QR and lab finder

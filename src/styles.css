@@ -364,6 +364,7 @@
   body > [role="dialog"] { position: static !important; inset: auto !important; transform: none !important; animation: none !important; display: block !important; width: 100% !important; max-width: none !important; height: auto !important; max-height: none !important; overflow: visible !important; padding: 0 !important; border: none !important; box-shadow: none !important; }
   body > [role="dialog"] > :not(.print-slip) { display: none !important; }
   .print-slip, .print-slip * { visibility: visible; }
+  body > [role="dialog"] { translate: none !important; scale: none !important; rotate: none !important; }
   .print-slip { position: static; width: 100%; box-shadow: none !important; border: none !important; }
   .no-print { display: none !important; }
 }
